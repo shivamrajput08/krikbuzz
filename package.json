@@ -1,0 +1,26 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "description": "Real-time cricket match centre with WebSocket replay, predictions, moderated chat, and grounded AI",
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix client run build",
+    "start": "node server/src/index.js",
+    "dev": "node server/src/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "test": "node --test tests/cricket.test.js",
+    "test:contract": "node --test tests/contract.test.js",
+    "test:load": "node tests/load.test.js",
+    "test:all": "node --test tests/cricket.test.js tests/contract.test.js && node tests/load.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "redis": "^4.7.0",
+    "ws": "^8.18.0"
+  }
+}

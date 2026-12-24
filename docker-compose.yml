@@ -1,0 +1,56 @@
+# G1: Scale the WebSocket hub across 2 instances with Redis pub/sub
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app1:
+    build: .
+    environment:
+      PORT: "3001"
+      INSTANCE_ID: "app-1"
+      REDIS_URL: "redis://redis:6379"
+      DB_PATH: "/data/krikbuzz.db"
+      SIM_AUTO_START: "true"
+      SIM_INTERVAL_MS: "2500"
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+    volumes:
+      - shared_data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  app2:
+    build: .
+    environment:
+      PORT: "3001"
+      INSTANCE_ID: "app-2"
+      REDIS_URL: "redis://redis:6379"
+      DB_PATH: "/data/krikbuzz.db"
+      # Only instance 1 drives the always-live demo simulator
+      SIM_AUTO_START: "false"
+      JWT_SECRET: "${JWT_SECRET:-change-me-in-production}"
+    volumes:
+      - shared_data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "3001:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app1
+      - app2
+
+volumes:
+  shared_data:
